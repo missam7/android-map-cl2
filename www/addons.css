@@ -1,0 +1,231 @@
+/* افزونه‌های نسخه ۰٫۵: جستجو، صدا، گزارش‌ها، لایه‌های داخلی، جعبه‌ی مختصات کوچک‌تر */
+
+/* ───── جعبه‌ی مختصات کوچک‌تر + بدون تکرار مختصات در وضعیت GPS ───── */
+#hud { top: calc(66px + var(--safe-t)); right: 114px; }
+.coord-card { padding: 3px 4px; gap: 3px; border-radius: 12px; }
+.ro { min-height: 30px; padding: 0 6px; gap: 4px; }
+.ro .ro-ico svg { width: 15px; height: 15px; }
+#ro-text { font-size: 12.5px; }
+.fmt-switch { padding: 2px; }
+.fmt-switch button { min-height: 26px; padding: 0 8px; font-size: 11px; }
+#gps-chip { padding: 2px 8px; font-size: 11px; gap: 6px; }
+#gps-pos { display: none !important; }
+
+/* ───── نوار جستجو ───── */
+#searchbar { position: fixed; z-index: 860; top: calc(10px + var(--safe-t)); left: 10px; right: 114px; height: 48px; display: flex; align-items: center; gap: 2px; padding: 0 6px 0 4px; background: #fff; border: 1px solid var(--line); border-radius: 26px; box-shadow: var(--shadow-1); }
+#searchbar .sb-ic { width: 38px; display: flex; justify-content: center; color: var(--muted); flex: none; }
+#sb-input { flex: 1; min-width: 0; height: 44px; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14.5px; color: var(--ink); padding: 0 4px; -webkit-appearance: none; appearance: none; }
+#sb-input::placeholder { color: #8a9aa1; font-size: 13px; }
+#sb-input::-webkit-search-cancel-button { display: none; }
+#searchbar button { flex: none; width: 38px; height: 38px; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: none; color: var(--ink2); }
+#searchbar button:active { background: var(--paper); }
+#sb-mic { background: var(--teal-l) !important; color: var(--teal) !important; }
+#sb-mic.rec { background: var(--danger) !important; color: #fff !important; animation: pulse2 1.2s infinite; }
+@keyframes pulse2 { 0%,100% { box-shadow: 0 0 0 0 rgba(214,39,40,.5); } 50% { box-shadow: 0 0 0 8px rgba(214,39,40,0); } }
+#sb-lang, .langbtn { width: auto !important; min-width: 34px; padding: 0 7px !important; border-radius: 12px !important; font-size: 11.5px; font-weight: 700; background: var(--paper) !important; }
+.langbtn { height: 34px; border: 0; color: #fff; background: rgba(255,255,255,.18) !important; }
+#sb-results { position: fixed; z-index: 870; top: calc(64px + var(--safe-t)); left: 10px; right: 10px; max-height: 58vh; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow-2); padding: 4px; overscroll-behavior: contain; }
+.sr-item { width: 100%; min-height: 56px; display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 0; border-radius: 13px; background: none; text-align: start; font: inherit; color: var(--ink); }
+.sr-item:active { background: var(--paper); }
+.sr-i { width: 36px; height: 36px; flex: none; display: flex; align-items: center; justify-content: center; border-radius: 50%; background: var(--teal-l); color: var(--teal); }
+.sr-t { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sr-t b { font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-t small { color: var(--muted); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sr-item em { font-style: normal; font-size: 11px; color: var(--muted); background: var(--paper); padding: 1px 8px; border-radius: 999px; flex: none; }
+.sr-note { padding: 12px 14px; font-size: 12.5px; color: var(--muted); line-height: 1.7; }
+body.navigating #searchbar, body.navigating #sb-results { display: none; }
+
+/* ───── آدرس در اطلاعات نقطه ───── */
+.pop-desc.addr { background: #fff4e8; color: #8a4b0f; }
+
+/* ───── گزارش‌های شهرداری ───── */
+.rep-tabs { margin: 8px 0; }
+.modal .rep-tabs button { min-height: 38px; font-size: 13px; padding: 0 6px; border: 0; background: none; border-radius: 11px; flex: 1; }
+.modal .rep-tabs button.on { background: var(--ink); color: #fff; font-weight: 700; }
+.rep-pane { min-height: 120px; max-height: 52vh; overflow: auto; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 8px; }
+.rep-wait, .rep-empty, .rep-err { padding: 22px 10px; text-align: center; color: var(--muted); font-size: 13.5px; line-height: 1.8; }
+.rep-err { color: #a84408; }
+.rep-tbl table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.rep-tbl th, .rep-tbl td { border: 1px solid var(--line); padding: 4px 6px; text-align: start; vertical-align: top; }
+.rep-tbl .hd, .rep-tbl th { background: var(--paper); font-weight: 700; }
+.rep-rows th { width: 38%; }
+
+/* ───── لایه‌های داخل برنامه ───── */
+.lsw { display: inline-block; width: 14px; height: 14px; border-radius: 4px; flex: none; margin-top: 4px; box-shadow: 0 0 0 1px rgba(0,0,0,.15); }
+
+/* ───── فونت سراسری (از تنظیمات) و برچسب‌های نقشه ───── */
+.leaflet-container, .leaflet-popup-content, .leaflet-tooltip { font-family: inherit; }
+.pt-label { font-size: calc(11px * var(--lbl, 1)); }
+.dxf-text-icon span, .ref-label span { font-size: calc(12px * var(--lbl, 1)); }
+.seg-label span { font-size: calc(11px * var(--lbl, 1)); }
+
+/* ───── تنظیمات ───── */
+.settings .set-grp { margin: 0 0 14px; padding: 10px 12px 4px; background: #fff; border: 1px solid var(--line); border-radius: 14px; }
+.settings h4 { margin: 0 0 8px; font-size: 13px; color: var(--muted); }
+.set-row { margin: 8px 0 12px; }
+.set-l { font-size: 13px; margin-bottom: 4px; }
+.set-seg { margin: 0; }
+.modal .set-seg button { min-height: 38px; flex: 1; padding: 0 6px; font-size: 12.5px; border: 0; background: none; border-radius: 11px; }
+.modal .set-seg button.on { background: var(--ink); color: #fff; font-weight: 700; }
+.set-sw small { display: block; color: var(--muted); font-size: 11.5px; line-height: 1.5; }
+.set-adv { margin: 4px 0 8px; }
+.set-adv summary { cursor: pointer; padding: 8px 4px; color: var(--muted); font-size: 13px; }
+.manual .sep { border: 0; border-top: 1px solid var(--line); margin: 12px 0; }
+.manual .seg-switch { margin-bottom: 8px; }
+.modal .manual .seg-switch button { flex: 1; min-height: 40px; border: 0; background: none; border-radius: 11px; }
+.modal .manual .seg-switch button.on { background: var(--ink); color: #fff; font-weight: 700; }
+
+/* ───── اطلاعات نقطه: کاربری‌ها و هواشناسی ───── */
+.pop-desc.poi { background: #eef4ff; color: #1d3f77; line-height: 1.85; }
+.pop-desc.wx { background: #fff8e1; color: #6d4c00; }
+.pop-desc.wx .wx-ic { font-size: 18px; }
+.pop-desc.admin { white-space: pre-line; }
+
+/* ───── نشانگرهای موقت جستجوی صنف ───── */
+#poi-chip { position: fixed; z-index: 880; left: 10px; bottom: var(--nav-bottom); display: flex; align-items: center; gap: 6px; max-width: calc(100vw - 80px); padding: 6px 8px 6px 12px; background: var(--ink); color: #fff; border-radius: 22px; box-shadow: var(--shadow-2); font-size: 13px; }
+#poi-chip .pc-t { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#poi-chip button { min-height: 32px; padding: 0 10px; border: 0; border-radius: 16px; background: rgba(255,255,255,.18); color: #fff; font: inherit; font-size: 12px; }
+#poi-chip .pc-x { width: 32px; padding: 0; background: var(--danger); }
+body.navigating #poi-chip { display: none; }
+
+/* ───── هواشناسی ───── */
+#f-weather.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+body.wx-on #fabs { bottom: calc(var(--nav-bottom) + 176px); }
+#wx-panel { position: fixed; z-index: 905; left: 10px; right: 10px; bottom: var(--nav-bottom); padding: 10px 12px 12px; background: var(--paper); border: 1px solid var(--line); border-radius: var(--r-l); box-shadow: var(--shadow-2); animation: sheetIn .2s ease-out; }
+.wx-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.wx-head b { font-size: 15px; } .wx-sub { flex: 1; font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+#wx-close { width: 32px; height: 32px; border: 0; border-radius: 50%; background: #e5ebe7; color: var(--ink2); }
+.wx-chips { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+.wx-chip { flex: none; min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 19px; background: #fff; font: inherit; font-size: 13px; color: var(--ink); }
+.wx-chip.on { background: var(--teal); border-color: #0a5f5e; color: #fff; font-weight: 700; }
+.wx-tl { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+.wx-tl button { width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--flag); color: #fff; font-size: 14px; flex: none; }
+.wx-tl input[type=range] { flex: 1; accent-color: var(--flag); }
+.wx-tl span { font-size: 12px; font-weight: 700; min-width: 86px; text-align: end; }
+.wx-legend { display: flex; align-items: center; gap: 8px; margin-top: 8px; min-height: 8px; }
+.wx-legend small { color: var(--muted); font-size: 11.5px; }
+.lg { display: inline-block; width: 90px; height: 8px; border-radius: 4px; flex: none; }
+.lg.rain { background: linear-gradient(90deg, #8fd3ff, #2b7be4, #1fb34a, #f2d600, #f27b1b, #d62728, #8b1a8b); }
+.lg.cloud { background: linear-gradient(90deg, #444, #aaa, #fff); }
+.lg.wind { background: linear-gradient(90deg, #e8e8e8, #ffec78, #ffaa46, #ff5a46); }
+.lg.temp { background: linear-gradient(90deg, #7b3fe4, #2b6fe3, #2fa7d9, #46b36b, #f2b705, #f2791b, #d62728); }
+.wx-note { margin-top: 6px; font-size: 12px; color: #a84408; min-height: 0; }
+.wx-canvas { position: absolute; inset: 0; z-index: 450; pointer-events: none; width: 100%; height: 100%; }
+.wx-temp span { position: absolute; transform: translate(-50%, -50%); padding: 1px 7px; color: #fff; font-weight: 700; font-size: 12px; border-radius: 10px; border: 1.5px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.4); white-space: nowrap; }
+.wx-cur { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 10px; }
+.wx-big { display: flex; align-items: center; gap: 10px; } .wx-big b { font-size: 38px; line-height: 1; } .wx-ic { font-size: 34px; line-height: 1; }
+.wx-d { text-align: end; font-size: 14px; } .wx-d small { display: block; color: var(--muted); }
+.wx-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+.wx-grid > div { background: #fff; border: 1px solid var(--line); border-radius: 11px; padding: 6px 10px; display: flex; flex-direction: column; }
+.wx-grid small { color: var(--muted); font-size: 11px; } .wx-grid b { font-size: 13px; }
+.wx-h { margin: 14px 0 6px; font-size: 13px; color: var(--muted); }
+.wx-spark { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 4px 6px; }
+.wx-strip { display: flex; gap: 4px; overflow-x: auto; padding: 8px 0; }
+.wx-hr { flex: none; width: 54px; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 6px 2px; background: #fff; border: 1px solid var(--line); border-radius: 11px; }
+.wx-hr small { color: var(--muted); font-size: 10.5px; } .wx-hr .rain { color: #1d6fd1; } .wx-hr span { font-size: 18px; } .wx-hr b { font-size: 13px; }
+.wx-days { display: grid; gap: 4px; }
+.wx-day { display: grid; grid-template-columns: 1.5fr .5fr 1fr 1.3fr 1fr; align-items: center; gap: 4px; padding: 7px 10px; background: #fff; border: 1px solid var(--line); border-radius: 11px; font-size: 12.5px; }
+.wx-day .di { font-size: 18px; text-align: center; } .wx-day small { color: var(--muted); } .wx-day .dr { color: #1d6fd1; font-size: 11.5px; } .wx-day .dw { color: var(--muted); font-size: 11.5px; text-align: end; }
+
+/* ===SCALE-START (تولیدشده خودکار؛ دست نزنید) === */
+html, body{font-size:calc(15px*var(--fs,1))}
+#ro-text{font-size:calc(14px*var(--fs,1))}
+.fmt-switch button{font-size:calc(12px*var(--fs,1))}
+#gps-chip{font-size:calc(12px*var(--fs,1))}
+#mode-chip{font-size:calc(12px*var(--fs,1))}
+#c-text{font-size:calc(11.5px*var(--fs,1))}
+#c-deg{font-size:calc(13px*var(--fs,1))}
+#bottombar button{font-size:calc(11.5px*var(--fs,1))}
+#toast{font-size:calc(13.5px*var(--fs,1))}
+.sh-head h2{font-size:calc(17px*var(--fs,1))}
+.sheet h3{font-size:calc(12.5px*var(--fs,1))}
+.hint{font-size:calc(12.5px*var(--fs,1))}
+.sheet button, .modal button{font-size:calc(14px*var(--fs,1))}
+.sheet .mini{font-size:calc(13px*var(--fs,1))}
+.sheet .mini2{font-size:calc(12.5px*var(--fs,1))}
+.field.small{font-size:calc(13px*var(--fs,1))}
+.chk{font-size:calc(13.5px*var(--fs,1))}
+.chk.small{font-size:calc(12px*var(--fs,1))}
+.lcard .nm{font-size:calc(13px*var(--fs,1))}
+.lcard .nt{font-size:calc(11px*var(--fs,1))}
+.ovrow .on-name, .refrow .rn{font-size:calc(13.5px*var(--fs,1))}
+.refrow small{font-size:calc(11px*var(--fs,1))}
+.grow .gi{font-size:calc(13px*var(--fs,1))}
+.grow .gl{font-size:calc(13.5px*var(--fs,1))}
+.grow .gs{font-size:calc(11.5px*var(--fs,1))}
+.lname b{font-size:calc(14px*var(--fs,1))}
+.lname small{font-size:calc(11.5px*var(--fs,1))}
+.frow-item .ficon{font-size:calc(18px*var(--fs,1))}
+.frow-item .ft b{font-size:calc(13.5px*var(--fs,1))}
+.frow-item .ft small{font-size:calc(11.5px*var(--fs,1))}
+.sheet .more{font-size:calc(13px*var(--fs,1))}
+.modal h2{font-size:calc(17px*var(--fs,1))}
+.frow label{font-size:calc(13px*var(--fs,1))}
+.errs{font-size:calc(13px*var(--fs,1))}
+.sym-size label{font-size:calc(12px*var(--fs,1))}
+#m-result{font-size:calc(13.5px*var(--fs,1))}
+#m-result b{font-size:calc(18px*var(--fs,1))}
+#d-rec-info{font-size:calc(12.5px*var(--fs,1))}
+.leaflet-container a.leaflet-popup-close-button{font-size:calc(20px*var(--fs,1))}
+.pop-title{font-size:calc(15.5px*var(--fs,1))}
+.pop-sub{font-size:calc(12px*var(--fs,1))}
+.pop-desc{font-size:calc(13px*var(--fs,1))}
+.pop-tbl{font-size:calc(12.5px*var(--fs,1))}
+.pop-tbl.small{font-size:calc(11.5px*var(--fs,1))}
+.pop-btns button{font-size:calc(13px*var(--fs,1))}
+.nosazi{font-size:calc(21px*var(--fs,1))}
+.rp-t small{font-size:calc(11px*var(--fs,1))}
+.rp-t span{font-size:calc(13px*var(--fs,1))}
+#r-summary{font-size:calc(12.5px*var(--fs,1))}
+.rc-top b{font-size:calc(18px*var(--fs,1))}
+.rc-top span{font-size:calc(16px*var(--fs,1))}
+.tag{font-size:calc(11px*var(--fs,1))}
+.delay{font-size:calc(12px*var(--fs,1))}
+.step .sa{font-size:calc(20px*var(--fs,1))}
+.step .st{font-size:calc(13px*var(--fs,1))}
+#nav-arrow{font-size:calc(46px*var(--fs,1))}
+#nav-instr{font-size:calc(16px*var(--fs,1))}
+#nav-dist{font-size:calc(23px*var(--fs,1))}
+#nav-rem{font-size:calc(12.5px*var(--fs,1))}
+#ro-text{font-size:calc(12.5px*var(--fs,1))}
+.fmt-switch button{font-size:calc(11px*var(--fs,1))}
+#gps-chip{font-size:calc(11px*var(--fs,1))}
+#sb-input{font-size:calc(14.5px*var(--fs,1))}
+#sb-input::placeholder{font-size:calc(13px*var(--fs,1))}
+#sb-lang, .langbtn{font-size:calc(11.5px*var(--fs,1))}
+.sr-t b{font-size:calc(14px*var(--fs,1))}
+.sr-t small{font-size:calc(12px*var(--fs,1))}
+.sr-item em{font-size:calc(11px*var(--fs,1))}
+.sr-note{font-size:calc(12.5px*var(--fs,1))}
+.modal .rep-tabs button{font-size:calc(13px*var(--fs,1))}
+.rep-wait, .rep-empty, .rep-err{font-size:calc(13.5px*var(--fs,1))}
+.rep-tbl table{font-size:calc(12px*var(--fs,1))}
+.settings h4{font-size:calc(13px*var(--fs,1))}
+.set-l{font-size:calc(13px*var(--fs,1))}
+.modal .set-seg button{font-size:calc(12.5px*var(--fs,1))}
+.set-sw small{font-size:calc(11.5px*var(--fs,1))}
+.set-adv summary{font-size:calc(13px*var(--fs,1))}
+.pop-desc.wx .wx-ic{font-size:calc(18px*var(--fs,1))}
+#poi-chip{font-size:calc(13px*var(--fs,1))}
+#poi-chip button{font-size:calc(12px*var(--fs,1))}
+.wx-head b{font-size:calc(15px*var(--fs,1))}
+.wx-sub{font-size:calc(11.5px*var(--fs,1))}
+.wx-chip{font-size:calc(13px*var(--fs,1))}
+.wx-tl button{font-size:calc(14px*var(--fs,1))}
+.wx-tl span{font-size:calc(12px*var(--fs,1))}
+.wx-legend small{font-size:calc(11.5px*var(--fs,1))}
+.wx-note{font-size:calc(12px*var(--fs,1))}
+.wx-big b{font-size:calc(38px*var(--fs,1))}
+.wx-ic{font-size:calc(34px*var(--fs,1))}
+.wx-d{font-size:calc(14px*var(--fs,1))}
+.wx-grid small{font-size:calc(11px*var(--fs,1))}
+.wx-grid b{font-size:calc(13px*var(--fs,1))}
+.wx-h{font-size:calc(13px*var(--fs,1))}
+.wx-hr small{font-size:calc(10.5px*var(--fs,1))}
+.wx-hr span{font-size:calc(18px*var(--fs,1))}
+.wx-hr b{font-size:calc(13px*var(--fs,1))}
+.wx-day{font-size:calc(12.5px*var(--fs,1))}
+.wx-day .di{font-size:calc(18px*var(--fs,1))}
+.wx-day .dr{font-size:calc(11.5px*var(--fs,1))}
+.wx-day .dw{font-size:calc(11.5px*var(--fs,1))}
+/* ===SCALE-END=== */

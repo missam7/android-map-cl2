@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#10222b">
+<title>نقشه میدانی</title>
+<link rel="stylesheet" href="lib/leaflet.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="map"></div>
+<div id="crosshair" aria-hidden="true"><i></i><i></i><b></b></div>
+
+<!-- نوار بالا: مختصات + وضعیت GPS -->
+<header id="hud">
+  <div class="coord-card">
+    <button id="ro" type="button" class="ro" aria-label="کپی مختصات مرکز نقشه"><span class="ro-ico" data-icon="pin" data-icon-size="18"></span><span dir="ltr" id="ro-text">—</span></button>
+    <div class="fmt-switch" role="group" aria-label="فرمت مختصات"><button type="button" id="fmt-geo">جغرافیایی</button><button type="button" id="fmt-utm">UTM</button></div>
+    <div id="gps-chip" hidden><span class="gdot"></span><span id="gps-acc"></span><span id="gps-pos" dir="ltr"></span></div>
+  </div>
+  <div id="mode-chip" hidden></div>
+</header>
+<div id="lp-ring" aria-hidden="true" hidden></div>
+
+<!-- قطب‌نما -->
+<div id="compass" aria-label="قطب‌نما">
+  <svg viewBox="-52 -52 104 104" width="92" height="92" aria-hidden="true">
+    <circle r="49" class="c-ring"/><circle r="44" class="c-face"/>
+    <g id="c-ticks"></g>
+    <text x="0" y="-31" class="c-n">N</text>
+    <g id="c-needle"><path d="M0,-34 L6.5,2 L-6.5,2 Z" class="c-north"/><path d="M0,34 L6.5,-2 L-6.5,-2 Z" class="c-south"/><circle r="3.4" class="c-pin"/></g>
+  </svg>
+  <div id="c-text"><b id="c-deg">—</b><span id="c-dir"></span></div>
+</div>
+
+<!-- دکمه‌های شناور -->
+<div id="fabs">
+  <button type="button" class="fab" id="f-zoom-in" data-icon="plus" aria-label="بزرگ‌نمایی"></button>
+  <button type="button" class="fab" id="f-zoom-out" data-icon="minus" aria-label="کوچک‌نمایی"></button>
+  <button type="button" class="fab" id="f-info" data-icon="info" aria-label="اطلاعات نقطه‌ی مرکز نقشه"></button>
+  <button type="button" class="fab" id="f-traffic" data-icon="traffic" aria-label="ترافیک گوگل"></button>
+  <button type="button" class="fab main" id="b-locate" data-icon="locate" data-icon-size="26" aria-label="موقعیت من"></button>
+</div>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<!-- هدایت لحظه‌ای -->
+<div id="nav-hud" hidden>
+  <div id="nav-arrow" aria-hidden="true">↑</div>
+  <div class="nav-mid"><div id="nav-instr">—</div><div id="nav-dist"></div><div id="nav-rem"></div></div>
+  <div class="nav-side"><label class="chk small"><input type="checkbox" id="nav-voice"> صدا</label><button type="button" id="nav-stop">پایان</button></div>
+</div>
+
+<!-- ───── برگه‌ی نقشه ───── -->
+<section id="sheet-layers" class="sheet tall" hidden>
+  <h2>نقشه</h2>
+  <div class="sec"><h3>نقشه‌ی زمینه</h3><div id="layer-list"></div></div>
+  <div class="sec"><h3>لایه‌های رویه</h3><div id="overlay-list"></div></div>
+  <div class="sec"><h3>لایه‌های برداری</h3><div id="ref-list"></div>
+    <button id="add-wfs" type="button" class="link">＋ افزودن لایه‌ی دیگر از سرور شهرداری مشهد</button></div>
+  <div class="sec"><h3>تشخیص خودکار مرز اداری</h3>
+    <p class="hint">استان، شهرستان، ناحیه‌ی شهرداری و ناحیه‌ی ثبتی هر نقطه روی خود گوشی تشخیص داده و در توضیحات نقطه نوشته می‌شود.</p>
+    <div id="geo-list"></div>
+    <div class="row"><button id="geo-add" type="button">فایل مرز را اضافه کنید…</button><button id="geo-refresh" type="button">به‌روزرسانی از سرور شهرداری</button></div></div>
+  <div class="sec"><h3>گزینه‌ها</h3>
+    <label class="chk"><input type="checkbox" id="opt-parcel"> انتخاب پارسل مشهد با لمس نقشه (روی نقشه‌ی شهرداری مشهد خودکار فعال است)</label>
+    <label class="chk"><input type="checkbox" id="opt-cross"> نمایش علامت مرکز نقشه</label>
+    <button id="open-settings" type="button" class="link" data-icon="sliders" data-icon-size="18"> تنظیمات</button>
+    <button id="clear-cache" type="button" class="link">پاک کردن کش نقشه‌ی ذخیره‌شده روی گوشی</button></div>
+</section>
+
+<!-- ───── پروژه و لایه‌ها ───── -->
+<section id="sheet-project" class="sheet" hidden>
+  <h2>پروژه و لایه‌ها</h2>
+  <div id="project-body"></div>
+</section>
+
+<!-- ───── ترسیم ───── -->
+<section id="sheet-draw" class="sheet" hidden>
+  <h2>ثبت و ترسیم</h2>
+  <div class="seg-switch big" role="tablist">
+    <button type="button" id="m-point" role="tab" data-icon="pin" data-icon-size="18"> نقطه</button>
+    <button type="button" id="m-line" role="tab" data-icon="route" data-icon-size="18"> خط</button>
+    <button type="button" id="m-area" role="tab" data-icon="map" data-icon-size="18"> چندضلعی</button>
+  </div>
+  <p id="m-result">نوع ترسیم را انتخاب کنید.</p>
+  <div class="row">
+    <button type="button" id="d-add" class="primary">ثبت در مرکز نقشه</button>
+    <button type="button" id="d-add-gps" data-icon="locate" data-icon-size="18"> از موقعیت GPS من</button>
+  </div>
+  <div class="row"><button type="button" id="d-manual" data-icon="plus" data-icon-size="18"> افزودن نقطه با مختصات (وارد کردن دستی)</button></div>
+  <div class="row" id="d-shape-btns">
+    <button type="button" id="d-save" class="ok">ذخیره در پروژه</button>
+    <button type="button" id="d-undo">برگردان</button>
+    <button type="button" id="d-clear">پاک کردن</button>
+    <button type="button" id="d-end">پایان</button>
+  </div>
+  <label class="chk"><input type="checkbox" id="d-quick" checked> ثبت سریع نقطه (نام خودکار P1، P2، …)</label>
+  <div class="row symrow"><button type="button" id="d-symbol"><span id="d-symbol-prev"></span> نماد پیش‌فرض نقطه‌ها</button></div>
+  <p class="hint tip"><b>میان‌بر:</b> روی هر جای نقشه انگشت را یک ثانیه نگه دارید تا همان‌جا نقطه ثبت شود؛ استان، شهرستان و ناحیه‌ها خودکار در توضیحات نوشته می‌شوند.</p>
+  <div class="rec-row"><button type="button" id="d-rec">● شروع ضبط مسیر حرکت</button><span id="d-rec-info"></span></div>
+</section>
+
+<!-- ───── مسیریابی ───── -->
+<section id="sheet-route" class="sheet tall" hidden>
+  <h2>مسیریابی</h2>
+  <div class="rbox">
+    <div class="rp"><span class="pin a">A</span><div class="rp-t"><small>مبدا</small><span id="r-origin">موقعیت من (GPS)</span></div>
+      <button type="button" id="r-o-me" class="mini2">موقعیت من</button><button type="button" id="r-o-center" class="mini2">مرکز نقشه</button></div>
+    <div class="rp"><span class="pin b">B</span><div class="rp-t"><small>مقصد</small><span id="r-dest">انتخاب نشده</span></div>
+      <button type="button" id="r-d-center" class="mini2">مرکز نقشه</button><button type="button" id="r-swap" class="mini2" aria-label="جابه‌جایی مبدا و مقصد">⇅</button></div>
+  </div>
+  <p class="hint">روی هر نقطه‌ی ثبت‌شده بزنید و «مبدا» یا «مقصد» را انتخاب کنید.</p>
+  <div class="row">
+    <select id="r-engine" class="field" aria-label="روش مسیریابی"><option value="auto">هوشمند</option><option value="direct">خط مستقیم</option></select>
+  </div>
+  <div class="row"><button type="button" id="r-go" class="primary">مسیریابی</button><button type="button" id="r-start" class="ok" disabled data-icon="navigate" data-icon-size="18"> شروع هدایت</button><button type="button" id="r-clear">پاک کردن</button></div>
+  <div id="r-summary"></div>
+  <div id="r-cards"></div>
+  <p id="r-gmaps-note" class="hint" hidden></p>
+  <div class="row"><button type="button" id="r-gmaps">باز کردن در Google Maps</button><button type="button" id="r-traffic" data-icon="traffic" data-icon-size="18"> ترافیک روی نقشه</button></div>
+  <button type="button" id="r-offline" class="link">ذخیره‌ی جاده‌های این محدوده برای مسیریابی آفلاین</button>
+  <div id="r-steps"></div>
+</section>
+
+<input type="file" id="file-in" multiple hidden>
+<input type="file" id="pack-in" multiple hidden>
+
+<!-- نوار پایین -->
+<nav id="bottombar">
+  <button type="button" id="b-layers"><span class="ni" data-icon="layers"></span><span class="nl">نقشه</span></button>
+  <button type="button" id="b-project"><span class="ni" data-icon="folder"></span><span class="nl">لایه‌ها</span></button>
+  <button type="button" id="b-draw"><span class="ni" data-icon="pen"></span><span class="nl">ترسیم</span></button>
+  <button type="button" id="b-route"><span class="ni" data-icon="route"></span><span class="nl">مسیر</span></button>
+</nav>
+
+<script src="defaults.js"></script>
+<script src="vendor.js"></script>
+<script src="lib/leaflet.js"></script>
+<script src="icons.js"></script>
+<script src="util.js"></script>
+<script src="dataio.js"></script>
+<script src="tiles.js"></script>
+<script src="traffic.js"></script>
+<script src="engine.js"></script>
+<script src="lookup.js"></script>
+<script src="vec.js"></script>
+<script src="project.js"></script>
+<script src="route.js"></script>
+<script src="app.js"></script>
+<script src="voice.js"></script>
+<script src="geocode.js"></script>
+<script src="search.js"></script>
+<script src="localdata.js"></script>
+<script src="reports.js"></script>
+<script src="travel.js"></script>
+<script src="settings.js"></script>
+<script src="poi.js"></script>
+<script src="manual.js"></script>
+<script src="weather.js"></script>
+</body>
+</html>
