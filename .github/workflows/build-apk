@@ -18,18 +18,13 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Install dependencies
         run: npm install
 
-      - name: Build web assets
-        run: npm run build
-
       - name: Create Android project
-        run: |
-          rm -rf android
-          npx cap add android
+        run: npx cap add android
 
       - name: Add location permissions
         run: |
@@ -51,17 +46,11 @@ jobs:
       - name: Sync web files
         run: npx cap sync android
 
-      - name: Accept Android SDK licenses
-        run: yes | sdkmanager --licenses || true
-
       - name: Build debug APK
         working-directory: android
         run: |
           chmod +x gradlew
-          ./gradlew assembleDebug --stacktrace
-
-      - name: List APK outputs
-        run: find android/app/build/outputs -name "*.apk"
+          ./gradlew assembleDebug
 
       - uses: actions/upload-artifact@v4
         with:
